@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ps" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>زما د GPS ازموینه</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:35rem;margin:3rem auto;padding:1rem;background:#f6f8fa;color:#17212b;line-height:1.8}
+main{background:white;padding:1.5rem;border:1px solid #ddd;border-radius:12px}
+button{font:inherit;min-height:48px;padding:.5rem 1rem;background:#075b49;color:white;border:0;border-radius:8px;cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left}
+</style>
+</head><body><main>
+<h1>زما د GPS ازموینه</h1>
+<p>دا شخصي ازموینه یوازې ستاسې په خپل موبایل کې د GPS پایله ښکاره کوي. پاڼه لوکېشن نه ثبتوي، نه یې سرور ته استوي او نه یې له بل چا سره شریکوي.</p>
+<button id="locate" type="button">زما لوکېشن ښکاره کړه</button>
+<button id="clear" type="button">پایله پاکه کړه</button>
+<pre id="result" role="status" aria-live="polite"></pre>
+</main><script>
+const result=document.getElementById('result');
+let attempt=0;
+document.getElementById('clear').addEventListener('click',()=>{attempt++;result.textContent='';});
+document.getElementById('locate').addEventListener('click',()=>{
+ const current=++attempt;
+ if(!window.isSecureContext || !navigator.geolocation){result.textContent='HTTPS یا localhost ته اړتیا ده.';return;}
+ result.textContent='د GPS اجازه او پایلې ته انتظار...';
+ navigator.geolocation.getCurrentPosition(p=>{
+ if(current!==attempt)return;
+ result.textContent='Latitude: '+p.coords.latitude.toFixed(6)+'\nLongitude: '+p.coords.longitude.toFixed(6)+'\nAccuracy: '+Math.round(p.coords.accuracy)+' m';
+ },()=>{if(current===attempt)result.textContent='لوکېشن ترلاسه نه شو. اجازه او GPS وګورئ.';},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+});
+</script></body></html>
